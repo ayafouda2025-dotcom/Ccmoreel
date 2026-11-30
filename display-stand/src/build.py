@@ -41,6 +41,12 @@ BAND = 2.2                      # printed name band at tray front
 LBOX_Y0, LBOX_Y1 = 44.2, 47.2                           # back light box
 BACK_Y0 = 47.2
 HEADER_BOX = 12.0
+PROF_FILL = "url(#gGold)"      # front profile / bezel finish in section & plan
+PREFIX = "KARA-Duo_display"
+ROW_H = 6.2
+OPTION = ""
+PLAN_TIER, PLAN_TITLE, PLAN_TITLE_AR = 5, "PLAN AT TIER T6 (EYESHADOW)", "مسقط أفقي — رف الباليتات"
+TRAY_TIERS = (2, 3)
 
 # ---------------------------------------------------------------- planogram
 # Row order, bay widths and product sizes measured from the KARA Duo design
@@ -105,6 +111,8 @@ def box_dims(b):
 def cup_spec(b):
     """('round'|'rect'|'heart', dims..., 'THRU'|'POCKET') for the CNC tray."""
     k, pw, ph = b["kind"], b["pw"], b["ph"]
+    if k == "tile":
+        return ("rect", pw + 0.4, 0.8, "SLOT")
     if k == "palette":
         return ("rect", pw + 0.4, ph + 0.4, "POCKET")
     if k == "square":
@@ -127,11 +135,16 @@ def cup_w(b):
     return c[1]
 
 
-for t in TIERS:
+def prepare(tiers):
+  for t in tiers:
+    assert abs(sum(b["w"] for b in t[2]) - IW) < 1e-6, (t[0], sum(b["w"] for b in t[2]))
     for b_ in t[2]:
         b_["bw"], b_["bh"], b_["bd"] = box_dims(b_)
         # testers spaced evenly, at least 10 mm between cups
-        b_["n"] = max(1, min(b_["nt"], int(b_["w"] // (cup_w(b_) + 1.0))))
+        b_["n"] = 0 if b_["kind"] == "tile" else max(1, min(b_["nt"], int(b_["w"] // (cup_w(b_) + 1.0))))
+
+
+prepare(TIERS)
 for t in TIERS:
     assert abs(sum(b["w"] for b in t[2]) - IW) < 1e-6, (t[0], sum(b["w"] for b in t[2]))
 
@@ -518,7 +531,7 @@ def draw_tier_section(sv, ox, oy, k, z0, prod=None, detail=False):
     sv.rect(Y(PROF_Y), Z(z0 + BT), (BACK_Y0 - PROF_Y) * k, BT * k, "url(#hMDF)", LINE, 0.25)
     # front aluminium profile (C-shape)
     sv.path(f"M{f(Y(0))},{f(Z(z0 + PROF_UP))} L{f(Y(PROF_Y))},{f(Z(z0 + PROF_UP))} L{f(Y(PROF_Y))},{f(Z(z0 - PROF_DN))} "
-            f"L{f(Y(0))},{f(Z(z0 - PROF_DN))} Z", "url(#gGold)", LINE, 0.25)
+            f"L{f(Y(0))},{f(Z(z0 - PROF_DN))} Z", PROF_FILL, LINE, 0.25)
     sv.path(f"M{f(Y(0.25))},{f(Z(z0 + PROF_UP - 0.5))} L{f(Y(0.25))},{f(Z(z0 + PROF_UP - 2.1))}", "none", "#fff", 0.3)
     # LED in profile (pointing down/back)
     sv.rect(Y(PROF_Y), Z(z0), 1.6 * k, 0.9 * k, "#FFF6D8", LINE, 0.15)
@@ -560,11 +573,11 @@ def draw_side_section(sv, ox, oy, k):
         sv.rect(Y(LBOX_Y0 + 1.2), Z(z + PITCH - 1), 0.9 * k, 0.9 * k, "#FFF6D8", LINE, 0.12)
     sv.rect(Y(LBOX_Y0), Z(TOP_Z), (LBOX_Y1 - LBOX_Y0) * k, (TOP_Z - DRAWER_TOP) * k, "none", LINE, 0.15)
     for i, z0 in enumerate(TIER_Z):
-        b = TIERS[i][2][0]
+        b = [x for x in TIERS[i][2] if x["kind"] != "tile"][0]
         draw_tier_section(sv, ox, oy, k, z0, (b["bw"], b["bh"]))
     # top board
     sv.rect(Y(PROF_Y), Z(TOP_Z + BT), (BACK_Y0 - PROF_Y) * k, BT * k, "url(#hMDF)", LINE, 0.25)
-    sv.rect(Y(0), Z(TOP_Z + PROF_UP), PROF_Y * k, (PROF_UP + PROF_DN) * k, "url(#gGold)", LINE, 0.25)
+    sv.rect(Y(0), Z(TOP_Z + PROF_UP), PROF_Y * k, (PROF_UP + PROF_DN) * k, PROF_FILL, LINE, 0.25)
     sv.rect(Y(PROF_Y), Z(TOP_Z), 1.6 * k, 0.9 * k, "#FFF6D8", LINE, 0.15)
     # header light box
     hz0, hz1 = TOP_Z + BT, H - CAP
@@ -601,15 +614,27 @@ def draw_plan(sv, ox, oy, k, tier):
         sv.rect(X(x0), Yp(D), SIDE * k, D * k, "url(#hMDF)", LINE, 0.25)
     sv.rect(X(SIDE), Yp(D), IW * k, (D - BACK_Y0) * k, "url(#hMDF)", LINE, 0.25)
     sv.rect(X(SIDE), Yp(LBOX_Y1), IW * k, (LBOX_Y1 - LBOX_Y0) * k, "url(#hAcr)", LAV_D, 0.15)
-    sv.rect(X(SIDE), Yp(PROF_Y), IW * k, PROF_Y * k, "url(#gGold)", LINE, 0.2)
+    sv.rect(X(SIDE), Yp(PROF_Y), IW * k, PROF_Y * k, PROF_FILL, LINE, 0.2)
     sv.rect(X(SIDE), Yp(TRAY_Y1), IW * k, (TRAY_Y1 - TRAY_Y0) * k, "#FFFFFF", LINE, 0.2)
     sv.rect(X(SIDE), Yp(LIP_Y1), IW * k, (LIP_Y1 - LIP_Y0) * k, LAV_L, LAV_D, 0.12)
     sv.rect(X(SIDE), Yp(TRAY_Y0 + BAND * math.cos(math.radians(TRAY_ANG))), IW * k, BAND * math.cos(math.radians(TRAY_ANG)) * k, LAV_XL, None)
     sv.rect(X(SIDE), Yp(DECKB_Y1), IW * k, (DECKB_Y1 - DECKB_Y0) * k, "#F3ECF6", LINE, 0.15)
     x = SIDE
     for bay in tier[2]:
-        # palette tester pocket
         cx = x + bay["w"] / 2
+        if bay["kind"] == "tile":
+            ty = TRAY_Y1 - 1.6
+            sv.rect(X(cx - bay["pw"] / 2), Yp(ty + 0.8), bay["pw"] * k, 0.8 * k, "url(#hAcr)", LINE, 0.2)
+            sv.rect(X(cx - bay["pw"] / 2), Yp(DECKB_Y1), bay["pw"] * k, (DECKB_Y1 - DECKA_Y0) * k, "#EFE9F2", LAV_D, 0.15, extra='stroke-dasharray="1 .6"')
+            sv.text(X(cx), Yp(10), "CAMPAIGN", 1.8, MAUVE, "middle", weight=700, ls=0.2)
+            sv.text(X(cx), Yp(10) + 2.4, "TILE 120×150", 1.6, MAUVE, "middle")
+            sv.text(X(cx), Yp(30), "BACK-UP", 1.6, LAV_D, "middle", weight=600)
+            sv.text(X(cx), Yp(30) + 2.2, "STOCK", 1.6, LAV_D, "middle", weight=600)
+            if x > SIDE:
+                sv.line(X(x), Yp(DECKA_Y0), X(x), Yp(DECKB_Y1), LAV_D, 0.35)
+            x += bay["w"]
+            continue
+        # palette tester pocket
         cw, ch = bay["pw"] + 0.4, (bay["ph"] + 0.4) * math.cos(math.radians(TRAY_ANG))
         py0 = TRAY_Y0 + BAND * math.cos(math.radians(TRAY_ANG))
         sv.rect(X(cx - cw / 2), Yp(py0 + ch), cw * k, ch * k, "#F1EAEC", LINE, 0.15, rx=0.6)
@@ -628,6 +653,39 @@ def draw_plan(sv, ox, oy, k, tier):
         if x > SIDE:
             sv.line(X(x), Yp(DECKA_Y0), X(x), Yp(DECKB_Y1), LAV_D, 0.35)
         x += bay["w"]
+
+
+
+# ---------------------------------------------------------------- sheet texts (overridable)
+LEGEND = [
+    ("E1 MDF 18 mm, sides doubled 36 + 4 mm; matt PU lacquer Mauve #654A70", "هيكل MDF مقاوم للرطوبة ١٨مم، دهان بولي يوريثان مطفي موف"),
+    ("Shelf boards MDF 18 mm, satin lacquer Lavender #E7DAEC", "أرفف MDF ١٨مم دهان ساتان لافندر فاتح"),
+    ("Tester tray 12 mm solid surface (Corian) ivory, CNC cups, UV-print names", "صينية تستر كوريان عاجي ١٢مم، فتحات CNC وطباعة UV للأسماء"),
+    ("Tester cup rings 3 mm rose-gold mirror acrylic + magnet / anti-theft cable", "حلقات تستر أكريليك مرآة روز جولد ٣مم + مغناطيس/سلك حماية"),
+    ("Front profile 50 mm anodised aluminium, brushed champagne, price-strip channel", "بروفايل ألومنيوم ٥٠مم شامبين مصقول مع مجرى الأسعار"),
+    ("LED 24 V, 4000 K, CRI ≥ 95, 10 W/m in profile, diffused", "إضاءة LED مخفية ٤٠٠٠ كلفن CRI≥95 داخل البروفايل"),
+    ("Back light box: 5 mm opal acrylic, laser-etched Khuzama pattern, edge-lit", "خلفية مضيئة أكريليك أوبال ٥مم بنقش الخزامى محفور ليزر"),
+    ("Tray back-stop + bay dividers 3 mm clear acrylic, adjustable track", "مصد خلفي وفواصل أكريليك شفاف ٣مم قابلة للتحريك"),
+    ("Rear stock riser +50 mm, MDF lacquered (second row reads above first)", "ريزر خلفي ٥سم لصف المخزون الثاني"),
+]
+NOTES = [
+    "فقط صواني التستر مائلة ٢٠°، والمنتجات خلفها بالكراتين الأصلية وواقفة مستقيمة على صفين (الصف الثاني مرفوع ٥ سم).",
+    "التستر من منتجاتنا الفعلية: حلقة روز جولد لكل درجة + اسم المنتج مطبوع عربي/إنجليزي على الصينية + شريط سعر.",
+    "الأبعاد والترتيب حسب تصميم كارا دو: هيدر ٣٧ سم + ٦ أرفف × ٣٣٫٥ سم + قاعدة ١٠ سم، ونفس ترتيب المنتجات وعرض الخانات.",
+    "إضاءة مخفية دافئة ٤٠٠٠ كلفن تحت كل رف + خلفية مضيئة بنقش الخزامى + هيدر بقوس سعودي — بدون أي عناصر AI.",
+    "الفواصل الأكريليك على مجرى قابل للتحريك لتغيير عرض كل خانة حسب عدد الدرجات النهائية.",
+    "فتحات التستر بحلقات أكريليك قابلة للتغيير، فلو اختلف مقاس العبوة الفعلية يتغير الإنسيرت بدون تغيير الصينية.",
+]
+REQ = [
+    "١. القائمة النهائية للمنتجات (SKU) لكل رف + عدد الدرجات لكل منتج (يحدد عدد فتحات التستر).",
+    "٢. كرتونة فعلية واحدة من كل منتج لتأكيد المقاسات المأخوذة من التصميم قبل التفريز.",
+    "٣. مقاسات التستر نفسه (قطر العبوة/الغطاء، أبعاد الباليت مفتوحة) لتفصيل فتحات CNC.",
+    "٤. ملف الشعار الرسمي فيكتور (AI / SVG / PDF) — الشعار في المخطط تقريبي فقط.",
+    "٥. أسماء المنتجات الرسمية عربي/إنجليزي كما تُطبع على الصينية، وأسعار شريط السعر.",
+    "٦. صور المنتجات بالكرتون + صور التسترات (خلفية بيضاء) لملف الطباعة والتقديم.",
+    "٧. تأكيد ألوان الهوية بدرجات Pantone / RAL المعتمدة لدى المصنع.",
+    "٨. مكان العرض (داخل مول/صيدلية) ونوع الكهرباء المتاحة ٢٢٠V لتحديد المحوّل.",
+]
 
 
 # ---------------------------------------------------------------- sheet frame
@@ -809,13 +867,13 @@ def sheet1():
         leader(sv, a[0], a[1], b[0], b[1], n)
 
     # ---- D: plan at T5
-    view_title(sv, 520, 300, "D", "PLAN AT TIER T6 (EYESHADOW)", "مسقط أفقي — رف الباليتات", "SCALE 1:5")
+    view_title(sv, 520, 300, "D", PLAN_TITLE, PLAN_TITLE_AR, "SCALE 1:5")
     px, py = 560.0, 432.0
-    draw_plan(sv, px, py, k, TIERS[5])
+    draw_plan(sv, px, py, k, TIERS[PLAN_TIER])
     Xp = lambda x: px + x * k
     Yp = lambda y: py - y * k
     xx = SIDE
-    for bay in TIERS[5][2]:
+    for bay in TIERS[PLAN_TIER][2]:
         dim_h(sv, Xp(xx), Xp(xx + bay["w"]), Yp(D) - 5, Yp(D), fmt(bay["w"]), size=2.3)
         xx += bay["w"]
     dim_h(sv, Xp(0), Xp(W), Yp(D) - 12, Yp(D), "112", size=2.4)
@@ -833,19 +891,10 @@ def sheet1():
     sv.text(lx, ly, "MATERIALS & FINISHES", 3.4, INK, weight=700, ls=0.3)
     sv.ar(lx + 300, ly, "الخامات والتشطيبات", 3.6, MAUVE, "right", 700)
     sv.line(lx, ly + 1.6, lx + 300, ly + 1.6, INK, 0.3)
-    items = [
-        ("E1 MDF 18 mm, sides doubled 36 + 4 mm; matt PU lacquer Mauve #654A70", "هيكل MDF مقاوم للرطوبة ١٨مم، دهان بولي يوريثان مطفي موف"),
-        ("Shelf boards MDF 18 mm, satin lacquer Lavender #E7DAEC", "أرفف MDF ١٨مم دهان ساتان لافندر فاتح"),
-        ("Tester tray 12 mm solid surface (Corian) ivory, CNC cups, UV-print names", "صينية تستر كوريان عاجي ١٢مم، فتحات CNC وطباعة UV للأسماء"),
-        ("Tester cup rings 3 mm rose-gold mirror acrylic + magnet / anti-theft cable", "حلقات تستر أكريليك مرآة روز جولد ٣مم + مغناطيس/سلك حماية"),
-        ("Front profile 50 mm anodised aluminium, brushed champagne, price-strip channel", "بروفايل ألومنيوم ٥٠مم شامبين مصقول مع مجرى الأسعار"),
-        ("LED 24 V, 4000 K, CRI ≥ 95, 10 W/m in profile, diffused", "إضاءة LED مخفية ٤٠٠٠ كلفن CRI≥95 داخل البروفايل"),
-        ("Back light box: 5 mm opal acrylic, laser-etched Khuzama pattern, edge-lit", "خلفية مضيئة أكريليك أوبال ٥مم بنقش الخزامى محفور ليزر"),
-        ("Tray back-stop + bay dividers 3 mm clear acrylic, adjustable track", "مصد خلفي وفواصل أكريليك شفاف ٣مم قابلة للتحريك"),
-        ("Rear stock riser +50 mm, MDF lacquered (second row reads above first)", "ريزر خلفي ٥سم لصف المخزون الثاني"),
-    ]
+    items = LEGEND
+    sp = min(5.6, (503.0 - ly - 7.0) / max(1, len(items) - 1))
     for i, (en, ar) in enumerate(items):
-        yy = ly + 7.0 + i * 5.6
+        yy = ly + 7.0 + i * sp
         bubble(sv, lx + 2.2, yy - 1.0, i + 1, 2.0)
         sv.text(lx + 6, yy, en.replace("E1 ", ""), 2.25, INK)
         sv.ar(lx + 300, yy, ar, 2.3, MAUVE, "right", 600)
@@ -918,7 +967,7 @@ def sheet2():
         sv.rect(ox + IW * k, Z(z0 + PITCH + PROF_UP), SIDE * k, (PITCH + PROF_UP + PROF_DN) * k, "url(#gMauve)")
         sv.rect(ox, Z(z0 + PITCH - PROF_DN), IW * k, (PITCH - PROF_DN - PROF_UP) * k, "url(#gBack)")
         draw_tier_front(sv, ox, oy, k, z0, t, detail=True)
-        sv.rect(ox, Z(z0 + PITCH + PROF_UP), IW * k, (PROF_UP + PROF_DN) * k, "url(#gGold)", GOLD_D, 0.08)
+        sv.rect(ox, Z(z0 + PITCH + PROF_UP), IW * k, (PROF_UP + PROF_DN) * k, PROF_FILL, GOLD_D, 0.08)
         # tier label
         sv.rect(ox - SIDE * k - 16, Z(z0 + PITCH / 2) - 4, 12, 8, MAUVE, rx=1.2)
         sv.text(ox - SIDE * k - 10, Z(z0 + PITCH / 2) + 1.3, t[0], 3.6, "#fff", "middle", weight=700)
@@ -955,7 +1004,20 @@ def sheet2():
         t = TIERS[idx]
         for j, b in enumerate(t[2]):
             fill = "#FFFFFF" if row % 2 == 0 else LAV_XL
-            sv.rect(tx, yy, 450, 6.2, fill)
+            sv.rect(tx, yy, 450, ROW_H, fill)
+            if b["kind"] == "tile":
+                vals = [t[0] if j == 0 else "", b["en"], b["ar"], fmt(b["w"]), "—", "slot 124×8 + magnet",
+                        f'{fmt(b["pw"])}×{fmt(b["ph"])}', "—", "back-up stock", "—", "☐"]
+                xx = tx
+                for (c, w), v in zip(cols, vals):
+                    if c == "المنتج":
+                        sv.ar(xx + w - 1.5, yy + 4.4, v, 2.4, PINK, "right", 700)
+                    else:
+                        sv.text(xx + 1.5, yy + 4.3, v, 2.2, PINK if c == "PRODUCT" else INK, weight=700 if c in ("TIER", "PRODUCT") else 500)
+                    xx += w
+                yy += ROW_H
+                row += 1
+                continue
             na = max(1, int((b["w"] - 1.5) // (b["bw"] + 0.8)))
             nb = max(1, int((b["w"] - 1.5) // (b["bw"] + 0.4)))
             depth = max(1, int((DECKA_Y1 - DECKA_Y0 - 0.6) // (b["bd"] + 0.15)))
@@ -973,7 +1035,7 @@ def sheet2():
                 else:
                     sv.text(xx + 1.5, yy + 4.3, v, 2.2, INK, weight=700 if c == "TIER" else 500)
                 xx += w
-            yy += 6.2
+            yy += ROW_H
             row += 1
         sv.line(tx, yy, tx + 450, yy, MAUVE, 0.25)
     sv.rect(tx, ty + 6, 450, yy - ty - 6, "none", INK, 0.3)
@@ -983,14 +1045,7 @@ def sheet2():
     sv.text(tx, ny, "DESIGN NOTES", 3.4, INK, weight=700, ls=0.3)
     sv.ar(tx + 450, ny, "ملاحظات التصميم", 3.6, MAUVE, "right", 700)
     sv.line(tx, ny + 1.6, tx + 450, ny + 1.6, INK, 0.3)
-    notes = [
-        "فقط صواني التستر مائلة ٢٠°، والمنتجات خلفها بالكراتين الأصلية وواقفة مستقيمة على صفين (الصف الثاني مرفوع ٥ سم).",
-        "التستر من منتجاتنا الفعلية: حلقة روز جولد لكل درجة + اسم المنتج مطبوع عربي/إنجليزي على الصينية + شريط سعر.",
-        "الأبعاد والترتيب حسب تصميم كارا دو: هيدر ٣٧ سم + ٦ أرفف × ٣٣٫٥ سم + قاعدة ١٠ سم، ونفس ترتيب المنتجات وعرض الخانات.",
-        "إضاءة مخفية دافئة ٤٠٠٠ كلفن تحت كل رف + خلفية مضيئة بنقش الخزامى + هيدر بقوس سعودي — بدون أي عناصر AI.",
-        "الفواصل الأكريليك على مجرى قابل للتحريك لتغيير عرض كل خانة حسب عدد الدرجات النهائية.",
-        "فتحات التستر بحلقات أكريليك قابلة للتغيير، فلو اختلف مقاس العبوة الفعلية يتغير الإنسيرت بدون تغيير الصينية.",
-    ]
+    notes = NOTES
     for i, n in enumerate(notes):
         sv.ar(tx + 450, ny + 7.5 + i * 5.6, "•  " + n, 2.55, INK, "right", 500)
     # ---- needed from client
@@ -998,26 +1053,17 @@ def sheet2():
     sv.rect(tx, qy, 450, 64, "#FDF2F7", PINK, 0.35, rx=2)
     sv.text(tx + 4, qy + 7, "REQUIRED FROM KARA Duo BEFORE PRODUCTION", 3.0, PINK, weight=700, ls=0.2)
     sv.ar(tx + 446, qy + 7, "مطلوب قبل التنفيذ", 3.4, PINK, "right", 700)
-    req = [
-        "١. القائمة النهائية للمنتجات (SKU) لكل رف + عدد الدرجات لكل منتج (يحدد عدد فتحات التستر).",
-        "٢. كرتونة فعلية واحدة من كل منتج لتأكيد المقاسات المأخوذة من التصميم قبل التفريز.",
-        "٣. مقاسات التستر نفسه (قطر العبوة/الغطاء، أبعاد الباليت مفتوحة) لتفصيل فتحات CNC.",
-        "٤. ملف الشعار الرسمي فيكتور (AI / SVG / PDF) — الشعار في المخطط تقريبي فقط.",
-        "٥. أسماء المنتجات الرسمية عربي/إنجليزي كما تُطبع على الصينية، وأسعار شريط السعر.",
-        "٦. صور المنتجات بالكرتون + صور التسترات (خلفية بيضاء) لملف الطباعة والتقديم.",
-        "٧. تأكيد ألوان الهوية بدرجات Pantone / RAL المعتمدة لدى المصنع.",
-        "٨. مكان العرض (داخل مول/صيدلية) ونوع الكهرباء المتاحة ٢٢٠V لتحديد المحوّل.",
-    ]
+    req = REQ
     for i, r in enumerate(req):
         sv.ar(tx + 446, qy + 14.5 + i * 6.0, r, 2.6, INK, "right", 600)
     # ---- F: CNC tester tray plans
     fy = qy + 72
     view_title(sv, tx + 2, fy, "F", "TESTER TRAY — CNC CUT PLAN (developed)", "مخطط تفريز صواني التستر", "SCALE 1:5 — 12 mm solid surface, front 22 mm = UV-printed name band")
     k3 = 2.0
-    draw_tray_plan(sv, tx + 14, fy + 62, k3, TIERS[2])
-    sv.text(tx + 4, fy + 62 - 14, "T3", 3.2, MAUVE, weight=700)
-    draw_tray_plan(sv, tx + 14, fy + 114, k3, TIERS[3])
-    sv.text(tx + 4, fy + 114 - 14, "T4", 3.2, MAUVE, weight=700)
+    draw_tray_plan(sv, tx + 14, fy + 62, k3, TIERS[TRAY_TIERS[0]])
+    sv.text(tx + 4, fy + 62 - 14, TIERS[TRAY_TIERS[0]][0], 3.2, MAUVE, weight=700)
+    draw_tray_plan(sv, tx + 14, fy + 114, k3, TIERS[TRAY_TIERS[1]])
+    sv.text(tx + 4, fy + 114 - 14, TIERS[TRAY_TIERS[1]][0], 3.2, MAUVE, weight=700)
     sv.text(tx + 14, fy + 121, "Other tiers follow the same rule: cup centre at 62 % of tray length, testers centred in bay, cups spaced evenly; diameters per schedule.", 2.1, "#6B6070")
     return wrap("".join(sv.e))
 
@@ -1026,7 +1072,7 @@ def sheet2():
 def main():
     s1, s2 = sheet1(), sheet2()
     paths = []
-    for n, s in (("KARA-Duo_display_sheet01_GA.svg", s1), ("KARA-Duo_display_sheet02_planogram.svg", s2)):
+    for n, s in ((f"{PREFIX}_sheet01_GA.svg", s1), (f"{PREFIX}_sheet02_planogram.svg", s2)):
         p = os.path.join(OUT, n)
         open(p, "w", encoding="utf-8").write(s)
         paths.append(p)
@@ -1037,7 +1083,7 @@ def main():
     hp = os.path.join(OUT, "_print.html")
     open(hp, "w", encoding="utf-8").write(html)
     js = os.path.join(os.path.dirname(os.path.abspath(__file__)), "render.cjs")
-    subprocess.run(["node", js, hp, OUT], check=True)
+    subprocess.run(["node", js, hp, OUT, PREFIX], check=True)
     os.remove(hp)
     print("\n".join(paths))
 
