@@ -23,71 +23,115 @@ W, H, D = 112.0, 248.0, 49.0
 SIDE = 4.0                      # side panels: 2 x 18 mm MDF + 4 mm veneer
 IW = W - 2 * SIDE               # 104 internal
 PLINTH = 10.0                   # recessed kick
-DRAWER_TOP = 30.0               # storage drawers 10 -> 30
-PITCH = 28.0
+DRAWER_TOP = PLINTH             # display starts on the plinth (as in the KARA Duo design)
+PITCH = 33.5                    # 6 tiers x 33.5 = 201 (KARA Duo design)
 NT = 6
-TIER_Z = [DRAWER_TOP + PITCH * i for i in range(NT)]   # 30 .. 170
-TOP_Z = DRAWER_TOP + PITCH * NT                          # 198
+TIER_Z = [DRAWER_TOP + PITCH * i for i in range(NT)]   # 10 .. 177.5
+TOP_Z = DRAWER_TOP + PITCH * NT                          # 211 -> header 37
 CAP = 2.0                                                # top cap 246-248
 BT = 1.8                                                 # board thickness
 # tier section (y = depth from front face)
 PROF_Y = 2.5; PROF_DN = 2.7; PROF_UP = 2.3              # front alu profile 50 mm
-TRAY_Y0, TRAY_Y1, TRAY_ANG, TRAY_T = 2.5, 16.5, 20.0, 1.2
+TRAY_Y0, TRAY_Y1, TRAY_ANG, TRAY_T = 2.5, 20.0, 20.0, 1.2
 TRAY_RISE = (TRAY_Y1 - TRAY_Y0) * math.tan(math.radians(TRAY_ANG))  # 5.1
-LIP_Y0, LIP_Y1 = 16.5, 17.1
-DECKA_Y0, DECKA_Y1 = 17.1, 31.0
-DECKB_Y0, DECKB_Y1, DECKB_H = 31.0, 44.2, 6.0
+LIP_Y0, LIP_Y1 = 20.0, 20.6
+DECKA_Y0, DECKA_Y1 = 20.6, 32.0
+DECKB_Y0, DECKB_Y1, DECKB_H = 32.0, 44.2, 5.0
+BAND = 2.2                      # printed name band at tray front
 LBOX_Y0, LBOX_Y1 = 44.2, 47.2                           # back light box
 BACK_Y0 = 47.2
 HEADER_BOX = 12.0
 
 # ---------------------------------------------------------------- planogram
-# (en, ar, width_cm, tester_kind, tester_count, box_w, box_h, box_color, pack)
-P = lambda *a: dict(zip(("en", "ar", "w", "kind", "nt", "bw", "bh", "col", "tcol"), a))
+# Row order, bay widths and product sizes measured from the KARA Duo design
+# (render scaled to its 112 x 248 cm stand). pw x ph = product width x height cm.
+# (en, ar, bay_w, tester_kind, testers, pw, ph, pack_colour, tester_colour)
+P = lambda *a: dict(zip(("en", "ar", "w", "kind", "nt", "pw", "ph", "col", "tcol"), a))
 TIERS = [
-    ("T1", "الأساس والجسم · Base & Body", [
-        P("Primer", "برايمر", 17, "squeeze", 1, 4.0, 16.0, IVORY, "#F1E6DA"),
-        P("Foundation Stick", "ستيك", 17, "stick", 3, 3.0, 12.0, IVORY, "#C99A7A"),
-        P("Loose Powder", "بودرة سائبة", 17, "jar", 2, 7.0, 6.0, LAV_L, "#E9C7B5"),
-        P("Star Dream", "ستار دريم", 18, "squeeze", 1, 5.0, 17.0, "#E9B77F", "#D9A066"),
-        P("Cosmic Shine", "كوزميك شاين", 18, "squeeze", 1, 5.0, 17.0, PINK_L, "#E58FAE"),
-        P("Body Glow Brush", "فرشاة بودي جلو", 17, "brush", 1, 7.0, 13.0, "#F6C7DA", PINK_L),
+    ("T1", "المجموعات والجسم · Sets & Body", [
+        P("Body Glow Collection", "مجموعة بودي جلو", 25.5, "kit", 1, 24.0, 22.0, "#A22D6E", "#C93E82"),
+        P("Star Dream", "ستار دريم", 13, "squeeze", 1, 7.0, 21.5, "#E2AE72", "#D9A066"),
+        P("Cosmic Shine", "كوزميك شاين", 12, "squeeze", 1, 7.0, 21.5, "#E9A1A0", "#E58FAE"),
+        P("Body Glow Brush", "فرشاة بودي جلو", 17, "brush", 1, 13.0, 16.5, "#F6B8D0", PINK_L),
+        P("Setting Spray", "بخاخ تثبيت", 13.5, "spray", 1, 5.2, 26.0, IVORY, "#F2EEF2"),
+        P("Body Mist", "معطر الجسم", 23, "mist", 2, 8.5, 19.0, "#F3D9C8", "#E9B9A0"),
     ]),
-    ("T2", "الخدود والإضاءة · Cheek & Glow", [
-        P("Highlighter", "هايلايتر", 20, "compact", 2, 7.5, 7.5, IVORY, "#EAD9C6"),
-        P("Perfect Blur", "بيرفكت بلر", 21, "compact", 2, 8.0, 8.0, "#F4C9CF", "#F2C2C8"),
-        P("Heart Blush", "بلاشر القلب", 21, "heart", 2, 8.0, 8.0, "#E8736F", "#E4655F"),
-        P("HALO Highlighter", "هايلايتر هالو", 21, "compact", 2, 7.0, 7.0, LAV_L, "#D9A36F"),
-        P("Baked Highlighter", "هايلايتر مخبوز", 21, "compact", 1, 7.5, 7.5, IVORY, "#E3CDBA"),
+    ("T2", "الأساس والإضاءة · Base & Glow", [
+        P("Primer", "برايمر", 17.5, "squeeze", 2, 6.0, 20.0, IVORY, "#F1E6DA"),
+        P("Foundation Stick", "ستيك", 17.5, "stick", 3, 4.2, 17.0, IVORY, "#8A5A3C"),
+        P("Heart Gloss", "ملمع القلب", 17.5, "wand", 3, 4.5, 23.0, "#F7C6D6", "#D79A6A"),
+        P("Loose Powder", "بودرة سائبة", 25.5, "jar", 2, 11.0, 9.5, "#F2C9B8", "#E9B9A4"),
+        P("Highlighter", "هايلايتر", 26, "compact", 2, 10.5, 10.5, "#EFE9E6", "#EAD9C6"),
     ]),
-    ("T3", "الشفاه · Lips", [
-        P("Vibe Out", "قلوسي فايب أوت", 18, "wand", 3, 3.0, 11.0, "#D89377", "#B9775E"),
-        P("Lip Gloss", "ملمع شفاه", 17, "wand", 3, 3.0, 11.0, "#E35B5B", "#D8423F"),
-        P("Glossy Pink", "ملمع وردي", 17, "wand", 3, 3.0, 11.0, "#F3B6C9", "#EFA2BA"),
-        P("Rod Rouge Tint", "تنت رود روج", 17, "wand", 2, 3.0, 10.0, "#B93A4A", "#9E2C3B"),
-        P("Holo Gloss", "ملمع هولو", 17, "wand", 1, 3.0, 11.0, LAV_XL, "#E6E9F2"),
-        P("Heart Gloss", "ملمع القلب", 18, "wand", 2, 3.0, 12.0, "#F7C6D6", "#E7A57D"),
+    ("T3", "الشفاه والخدود · Lips & Cheek", [
+        P("Lip Gloss Red", "ملمع أحمر", 21.5, "wand", 3, 5.0, 16.5, "#C8323A", "#B8282F"),
+        P("Perfect Blur", "بيرفكت بلر", 22, "compact", 1, 14.0, 14.0, "#F4C9CF", "#F2C2C8"),
+        P("Heart Blush", "بلاشر القلب", 31, "heart", 2, 11.5, 11.0, "#E8736F", "#E4655F"),
+        P("HALO Highlighter", "هايلايتر هالو", 29.5, "square", 2, 11.3, 12.7, "#EDEBF0", "#D9A36F"),
     ]),
-    ("T4", "الوجه والعيون · Face & Eyes", [
-        P("Face Focus", "فيس فوكس", 19, "palette", 1, 15.0, 11.0, "#6B4A3C", "#6B4A3C"),
-        P("Contour Palette", "باليت كونتور", 19, "palette", 1, 15.0, 11.0, "#5A3E33", "#5A3E33"),
-        P("Face Palette", "باليت وجه", 19, "palette", 1, 15.0, 11.0, "#2E2A2E", "#2E2A2E"),
-        P("Mascara", "ماسكارا", 16, "wand", 1, 3.0, 14.0, MAUVE, "#B9B4BC"),
-        P("Eyeliner", "آيلاينر", 15, "pencil", 2, 2.5, 15.0, IVORY, "#2E2A2E"),
-        P("Brow Pencil", "قلم حواجب", 16, "pencil", 3, 2.0, 16.0, IVORY, "#8A6A55"),
+    ("T4", "الشفاه · Lips", [
+        P("Vibe Out", "قلوسي فايب أوت", 21, "wand", 2, 5.5, 17.5, "#C98663", "#B9775E"),
+        P("Glossy Lip", "قلوسي", 21, "wand", 2, 5.2, 16.5, "#D8423F", "#E05A3A"),
+        P("Clear Gloss", "ملمع شفاف", 21, "wand", 2, 5.2, 18.5, "#F3B6C9", "#E6E1EA"),
+        P("Rod Rouge", "رود روج", 21, "wand", 2, 5.6, 16.0, "#F1A9C0", "#7E1F2C"),
+        P("Holo Gloss", "ملمع هولو", 20, "wand", 3, 4.3, 19.0, LAV_XL, "#E6E9F2"),
     ]),
-    ("T5", "باليتات الظلال · Eyeshadow (Hero)", [
-        P("Smoky Rose ES25", "سموكي روز ١٥ لون", 26, "palette", 1, 19.0, 13.0, "#2E2A2E", "#2E2A2E"),
-        P("Sunshine Palette", "باليت صن شاين", 26, "palette", 1, 19.0, 13.0, "#F2D33A", "#F2D33A"),
-        P("Red Bloom Palette", "باليت ريد بلوم", 26, "palette", 1, 19.0, 13.0, "#D9473A", "#D9473A"),
-        P("Oh Darling", "أوه دارلنق", 26, "palette", 1, 19.0, 13.0, "#F5EBDD", "#F5EBDD"),
+    ("T5", "الوجه والعيون · Face & Eyes", [
+        P("Face Focus", "فيس فوكس", 21, "palette", 1, 17.5, 15.5, "#6B4A3C", "#6B4A3C"),
+        P("Contour Palette", "باليت كونتور", 21, "palette", 1, 18.5, 15.0, "#5A3E33", "#5A3E33"),
+        P("Face Palette", "باليت وجه", 20, "palette", 1, 17.5, 15.5, "#2E2A2E", "#2E2A2E"),
+        P("Mascara", "ماسكارا", 15, "wand", 2, 2.4, 17.0, "#C9C6CC", "#B9B4BC"),
+        P("Eyeliner", "آيلاينر", 13, "pencil", 3, 1.2, 18.0, "#D6D3D8", "#2E2A2E"),
+        P("Brow Pencil", "قلم حواجب", 14, "pencil", 3, 1.5, 21.0, IVORY, "#3A2A25"),
     ]),
-    ("T6", "المجموعات والعطور · Sets & Scents", [
-        P("Body Glow Collection", "مجموعة بودي جلو", 44, "kit", 1, 18.0, 22.0, "#A22D6E", "#C93E82"),
-        P("Setting Spray", "بخاخ تثبيت", 30, "spray", 1, 5.0, 16.0, IVORY, "#F2EEF2"),
-        P("Body Mist", "معطر الجسم", 30, "mist", 2, 7.0, 13.0, LAV_L, "#E9B9A0"),
+    ("T6", "باليتات الظلال · Eyeshadow", [
+        P("Eyeshadow Palette 01", "باليت ظلال ٠١", 26, "palette", 1, 22.0, 14.0, "#2E2A2E", "#2E2A2E"),
+        P("Eyeshadow Palette 02", "باليت ظلال ٠٢", 26, "palette", 1, 22.0, 14.0, "#F2D33A", "#F2D33A"),
+        P("Eyeshadow Palette 03", "باليت ظلال ٠٣", 26, "palette", 1, 22.0, 14.0, "#D9473A", "#D9473A"),
+        P("Oh Darling", "أوه دارلنق", 26, "palette", 1, 22.0, 14.0, "#F5EBDD", "#F5EBDD"),
     ]),
 ]
+
+
+def box_dims(b):
+    """Retail carton W x H x D (cm) = product + 5 mm."""
+    d = {"palette": 2.0, "squeeze": 3.5, "compact": 3.0, "square": 3.0, "heart": 2.5, "kit": 5.0, "brush": 6.0}
+    pd = d.get(b["kind"], b["pw"])
+    if b["kind"] == "jar":
+        pd = b["pw"]
+    return b["pw"] + 0.5, b["ph"] + 0.5, pd + 0.5
+
+
+def cup_spec(b):
+    """('round'|'rect'|'heart', dims..., 'THRU'|'POCKET') for the CNC tray."""
+    k, pw, ph = b["kind"], b["pw"], b["ph"]
+    if k == "palette":
+        return ("rect", pw + 0.4, ph + 0.4, "POCKET")
+    if k == "square":
+        return ("rect", pw + 0.4, ph * 0.0 + pw + 0.4, "POCKET")
+    if k == "kit":
+        return ("rect", pw + 0.4, 5.4, "POCKET")
+    if k == "heart":
+        return ("heart", pw + 0.4, "POCKET")
+    if k in ("compact", "jar"):
+        return ("round", pw + 0.4, "POCKET")
+    if k == "squeeze":
+        return ("round", round(pw * 0.6, 1) + 0.4, "THRU")
+    if k == "brush":
+        return ("round", 5.4, "THRU")
+    return ("round", pw + 0.4, "THRU")
+
+
+def cup_w(b):
+    c = cup_spec(b)
+    return c[1]
+
+
+for t in TIERS:
+    for b_ in t[2]:
+        b_["bw"], b_["bh"], b_["bd"] = box_dims(b_)
+        # testers spaced evenly, at least 10 mm between cups
+        b_["n"] = max(1, min(b_["nt"], int(b_["w"] // (cup_w(b_) + 1.0))))
 for t in TIERS:
     assert abs(sum(b["w"] for b in t[2]) - IW) < 1e-6, (t[0], sum(b["w"] for b in t[2]))
 
@@ -271,67 +315,86 @@ def draw_box(sv, x, ybase, w, h, col, k, label=True):
                    f'fill="{dark}" text-anchor="middle" letter-spacing=".12" transform="rotate(-90 {f(x + w / 2 + 0.35)} {f(ybase - h / 2)})">KARA Duo</text>')
 
 
-def draw_tester(sv, kind, cx, ybase, k, col, tcol):
-    """Tester standing in its tray cup; cx/ybase in paper coords, k = mm per cm."""
+def draw_tester(sv, bay, cx, ybase, k):
+    """Tester standing in its tray cup at real (design) size; cx/ybase paper coords."""
+    kind, col, tcol = bay["kind"], bay["col"], bay["tcol"]
+    pw, ph = bay["pw"] * k, bay["ph"] * k
+    sh = "#00000040"
     if kind in ("wand", "pencil", "stick"):
-        wd = {"wand": 2.4, "pencil": 1.0, "stick": 2.6}[kind] * k
-        ht = {"wand": 9.0, "pencil": 13.0, "stick": 8.0}[kind] * k
-        sv.rect(cx - wd / 2, ybase - ht * 0.55, wd, ht * 0.55, tcol, "#00000040", 0.08, rx=wd * 0.15)
-        sv.rect(cx - wd / 2, ybase - ht, wd, ht * 0.45, col if kind != "pencil" else IVORY, "#00000040", 0.08, rx=wd * 0.2)
+        ybase += 1.2 * k                       # seated 12 mm in cup sleeve
+        capf = {"wand": 0.33, "pencil": 0.22, "stick": 0.3}[kind]
+        sv.rect(cx - pw / 2, ybase - ph * (1 - capf), pw, ph * (1 - capf), tcol if kind != "pencil" else col, sh, 0.08, rx=pw * 0.18)
+        sv.rect(cx - pw / 2, ybase - ph, pw, ph * capf, col if kind != "pencil" else IVORY, sh, 0.08, rx=pw * 0.25)
         if kind == "pencil":
-            sv.poly([(cx - wd / 2, ybase - ht), (cx + wd / 2, ybase - ht), (cx, ybase - ht - 1.2 * k)], "#E8D2B8")
-        sv.rect(cx - wd / 2 + wd * 0.15, ybase - ht + 0.3, wd * 0.18, ht - 0.6, "#FFFFFF55")
-    elif kind in ("squeeze",):
-        wd, ht = 3.6 * k, 12.0 * k
-        sv.path(f"M{f(cx - wd / 2)},{f(ybase - ht * 0.18)} L{f(cx - wd / 2 + 0.2 * k)},{f(ybase - ht)} "
-                f"L{f(cx + wd / 2 - 0.2 * k)},{f(ybase - ht)} L{f(cx + wd / 2)},{f(ybase - ht * 0.18)} Z", col, "#00000040", 0.08)
-        sv.rect(cx - wd * 0.32, ybase - ht * 0.18, wd * 0.64, ht * 0.18, tcol, "#00000040", 0.08)
-        sv.text(cx, ybase - ht * 0.6, "KD", 0.9 * k, MAUVE, "middle", ls=0.1)
-    elif kind in ("compact", "heart", "jar"):
-        wd = {"compact": 6.6, "heart": 6.8, "jar": 6.0}[kind] * k
-        ht = {"compact": 2.4, "heart": 2.6, "jar": 4.6}[kind] * k
-        if kind == "heart":
-            x0, y0 = cx, ybase - ht
-            sv.path(f"M{f(x0)},{f(ybase)} C{f(x0 - wd * .55)},{f(ybase - ht * .45)} {f(x0 - wd * .45)},{f(y0 - ht * .3)} {f(x0)},{f(y0 + ht * .15)} "
-                    f"C{f(x0 + wd * .45)},{f(y0 - ht * .3)} {f(x0 + wd * .55)},{f(ybase - ht * .45)} {f(x0)},{f(ybase)}Z", col, "#00000040", 0.08)
+            sv.poly([(cx - pw / 2, ybase - ph), (cx + pw / 2, ybase - ph), (cx, ybase - ph - 1.2 * k)], tcol)
+        sv.rect(cx - pw / 2 + pw * 0.14, ybase - ph + 0.3, pw * 0.16, ph - 0.6, "#FFFFFF55")
+        if pw > 3.5 * k * 0.9 and kind == "wand":
+            sv.add(f'<text x="{f(cx + 0.4)}" y="{f(ybase - ph * 0.35)}" font-family="Montserrat" font-size="{f(min(pw * 0.32, 1.6))}" font-weight="700" '
+                   f'fill="#FFFFFFCC" text-anchor="middle" transform="rotate(-90 {f(cx + 0.4)} {f(ybase - ph * 0.35)})">{bay["en"].split()[0].upper()}</text>')
+    elif kind == "squeeze":
+        ybase += 1.2 * k
+        sv.path(f"M{f(cx - pw / 2)},{f(ybase - ph * 0.16)} L{f(cx - pw / 2 + 0.2 * k)},{f(ybase - ph)} "
+                f"L{f(cx + pw / 2 - 0.2 * k)},{f(ybase - ph)} L{f(cx + pw / 2)},{f(ybase - ph * 0.16)} Z", col, sh, 0.08)
+        sv.rect(cx - pw * 0.3, ybase - ph * 0.16, pw * 0.6, ph * 0.16, "#FFFFFF", sh, 0.08)
+        sv.rect(cx - pw / 2 + pw * 0.12, ybase - ph + 0.4, pw * 0.14, ph * 0.75, "#FFFFFF44")
+        sv.add(f'<text x="{f(cx + 0.4)}" y="{f(ybase - ph * 0.58)}" font-family="Allura" font-size="{f(pw * 0.45)}" '
+               f'fill="{MAUVE}" text-anchor="middle" transform="rotate(-90 {f(cx + 0.4)} {f(ybase - ph * 0.58)})">Duo</text>')
+    elif kind in ("compact", "jar", "square"):
+        ht = (2.6 if kind != "jar" else bay["ph"] * 0.75) * k
+        if kind == "jar":
+            sv.rect(cx - pw / 2, ybase - ht, pw, ht * 0.55, "#E8B9A6", sh, 0.08, rx=0.5)
+            sv.rect(cx - pw / 2, ybase - ht * 0.45, pw, ht * 0.45, "#F3E3DC", sh, 0.08, rx=0.5)
         else:
-            sv.rect(cx - wd / 2, ybase - ht, wd, ht, "#F7F1EE" if kind == "compact" else col, "#00000040", 0.08, rx=ht * 0.3)
-            sv.ellipse(cx, ybase - ht * 0.62, wd * 0.36, ht * 0.28, tcol)
+            sv.rect(cx - pw / 2, ybase - ht, pw, ht, col if kind == "square" else "#F4EFEE", sh, 0.08, rx=ht * 0.25 if kind != "square" else 0.3)
+            sv.ellipse(cx, ybase - ht * 0.6, pw * 0.36, ht * 0.27, tcol)
+    elif kind == "heart":
+        ht = bay["ph"] * 0.55 * k
+        x0, y0 = cx, ybase - ht
+        sv.path(f"M{f(x0)},{f(ybase)} C{f(x0 - pw * .55)},{f(ybase - ht * .45)} {f(x0 - pw * .45)},{f(y0 - ht * .3)} {f(x0)},{f(y0 + ht * .15)} "
+                f"C{f(x0 + pw * .45)},{f(y0 - ht * .3)} {f(x0 + pw * .55)},{f(ybase - ht * .45)} {f(x0)},{f(ybase)}Z", col, sh, 0.08)
     elif kind == "palette":
-        wd, ht = 17.0 * k, 2.0 * k
-        sv.rect(cx - wd / 2, ybase - ht, wd, ht, col, "#00000055", 0.08)
+        ht = 2.0 * k
+        lid = bay["ph"] * 0.55 * k                 # open lid leaning on back stop (foreshortened)
+        sv.rect(cx - pw / 2, ybase - ht - lid, pw, lid, col, "#00000055", 0.08)
+        if col not in ("#F5EBDD",):
+            sv.text(cx, ybase - ht - lid * 0.45, "KARA", min(lid * 0.16, 1.4 * k * 0.5), IVORY, "middle", ls=0.2)
+        sv.rect(cx - pw / 2, ybase - ht, pw, ht, col, "#00000055", 0.08)
         n = 6
         for i in range(n):
-            px = cx - wd / 2 + wd * (i + 0.6) / (n + 0.2)
+            px = cx - pw / 2 + pw * (i + 0.6) / (n + 0.2)
             hue = ["#E9C2B5", "#C98B76", "#8E5A4A", "#DDA3B8", "#B2766F", "#6E4B45"][i]
-            sv.rect(px - wd / (n * 2.8), ybase - ht * 0.8, wd / (n * 1.4), ht * 0.45, hue)
+            sv.rect(px - pw / (n * 2.8), ybase - ht * 0.8, pw / (n * 1.4), ht * 0.45, hue)
     elif kind == "brush":
-        wd, ht = 5.0 * k, 9.0 * k
-        sv.rect(cx - wd * 0.18, ybase - ht * 0.45, wd * 0.36, ht * 0.45, "#E8B4C8", "#00000040", 0.08)
-        sv.path(f"M{f(cx - wd / 2)},{f(ybase - ht * 0.45)} Q{f(cx)},{f(ybase - ht * 1.15)} {f(cx + wd / 2)},{f(ybase - ht * 0.45)} Z", tcol, "#00000030", 0.08)
+        sv.rect(cx - pw * 0.32, ybase - ph * 0.42, pw * 0.64, ph * 0.42, col, sh, 0.08)
+        sv.text(cx, ybase - ph * 0.2, "Body Glow", pw * 0.16, MAUVE, "middle", "allura")
+        sv.path(f"M{f(cx - pw / 2)},{f(ybase - ph * 0.42)} Q{f(cx - pw * 0.25)},{f(ybase - ph * 1.05)} {f(cx)},{f(ybase - ph * 0.88)} "
+                f"Q{f(cx + pw * 0.25)},{f(ybase - ph * 1.05)} {f(cx + pw / 2)},{f(ybase - ph * 0.42)} Z", tcol, "#00000030", 0.08)
     elif kind == "kit":
-        wd, ht = 16.0 * k, 9.5 * k
+        wd, ht = pw * 0.92, bay["ph"] * 0.5 * k
         sv.rect(cx - wd / 2, ybase - ht, wd, ht, col, "#00000055", 0.08)
-        sv.text(cx, ybase - ht * 0.55, "Body Glow", 1.7 * k, IVORY, "middle", "allura")
-        sv.rect(cx - wd * 0.4, ybase - ht * 0.38, wd * 0.18, ht * 0.32, IVORY)
-        sv.rect(cx + wd * 0.22, ybase - ht * 0.38, wd * 0.18, ht * 0.32, IVORY)
+        sv.text(cx, ybase - ht * 0.6, "Body Glow", wd * 0.09, "#F2C14E", "middle", "allura")
+        sv.rect(cx - wd * 0.42, ybase - ht * 0.42, wd * 0.16, ht * 0.34, IVORY)
+        sv.rect(cx + wd * 0.26, ybase - ht * 0.42, wd * 0.16, ht * 0.34, IVORY)
+        sv.rect(cx - wd * 0.1, ybase - ht * 0.42, wd * 0.2, ht * 0.34, PINK_L)
     elif kind == "spray":
-        wd, ht = 4.0 * k, 13.0 * k
-        sv.rect(cx - wd / 2, ybase - ht * 0.8, wd, ht * 0.8, tcol, "#00000040", 0.08, rx=wd * 0.15)
-        sv.rect(cx - wd * 0.25, ybase - ht, wd * 0.5, ht * 0.2, "#DCD4DD", "#00000040", 0.08)
-        sv.rect(cx - wd / 2 + wd * 0.15, ybase - ht * 0.75, wd * 0.15, ht * 0.65, "#FFFFFF88")
+        ybase += 1.2 * k
+        sv.rect(cx - pw / 2, ybase - ph * 0.82, pw, ph * 0.82, tcol, sh, 0.08, rx=pw * 0.15)
+        sv.rect(cx - pw * 0.3, ybase - ph, pw * 0.6, ph * 0.18, "#FFFFFF", sh, 0.08)
+        sv.rect(cx - pw / 2 + pw * 0.14, ybase - ph * 0.78, pw * 0.15, ph * 0.7, "#FFFFFF88")
+        sv.add(f'<text x="{f(cx + 0.4)}" y="{f(ybase - ph * 0.4)}" font-family="Allura" font-size="{f(pw * 0.55)}" '
+               f'fill="{MAUVE}" text-anchor="middle" transform="rotate(-90 {f(cx + 0.4)} {f(ybase - ph * 0.4)})">Duo</text>')
     elif kind == "mist":
-        wd, ht = 5.6 * k, 9.0 * k
-        sv.path(f"M{f(cx)},{f(ybase - ht * 0.75)} L{f(cx + wd / 2)},{f(ybase - ht * 0.4)} L{f(cx)},{f(ybase)} L{f(cx - wd / 2)},{f(ybase - ht * 0.4)} Z", tcol, "#00000040", 0.08)
-        sv.rect(cx - wd * 0.12, ybase - ht * 0.78 - 0.1, wd * 0.24, ht * 0.12, GOLD)
-        sv.ellipse(cx, ybase - ht * 0.98, wd * 0.24, ht * 0.14, "#E9DCCB")
+        sv.path(f"M{f(cx)},{f(ybase - ph * 0.62)} L{f(cx + pw / 2)},{f(ybase - ph * 0.36)} L{f(cx + pw * 0.4)},{f(ybase - ph * 0.04)} "
+                f"L{f(cx - pw * 0.4)},{f(ybase - ph * 0.04)} L{f(cx - pw / 2)},{f(ybase - ph * 0.36)} Z", tcol, sh, 0.08)
+        sv.rect(cx - pw * 0.1, ybase - ph * 0.72, pw * 0.2, ph * 0.1, GOLD)
+        sv.ellipse(cx - pw * 0.18, ybase - ph * 0.88, pw * 0.26, ph * 0.13, "#E9DCCB")
 
 
 def tester_slots(bay, x0, k):
     """Return tester centre x positions (paper) inside bay width."""
     w = bay["w"] * k
-    n = bay["nt"]
-    return [x0 + w * (i + 1) / (n + 1) for i in range(n)]
+    n = bay["n"]
+    return [x0 + w * (i + 0.5) / n for i in range(n)]
 
 
 def draw_tier_front(sv, ox, oy, k, z0, tier, detail=False):
@@ -347,7 +410,7 @@ def draw_tier_front(sv, ox, oy, k, z0, tier, detail=False):
         tot = n * bay["bw"] + (n - 1) * 0.4
         sx = x + (bw - tot * k) / 2
         for i in range(n):
-            draw_box(sv, sx + i * (bay["bw"] + 0.4) * k, Z(z0 + BT + DECKB_H), bay["bw"] * k, min(bay["bh"], 17.0) * k, bay["col"], k)
+            draw_box(sv, sx + i * (bay["bw"] + 0.4) * k, Z(z0 + BT + DECKB_H), bay["bw"] * k, min(bay["bh"], PITCH - 2 * BT - DECKB_H) * k, bay["col"], k)
         # deck A (front stock) - shifted half pitch so rear row reads
         n2 = max(1, int((bay["w"] - 1.5) // (bay["bw"] + 0.8)))
         tot2 = n2 * bay["bw"] + (n2 - 1) * 0.8
@@ -365,9 +428,9 @@ def draw_tier_front(sv, ox, oy, k, z0, tier, detail=False):
     for bay in tier[2]:
         for cx in tester_slots(bay, x, k):
             # rose-gold cup ring
-            if bay["kind"] not in ("palette", "kit"):
-                sv.ellipse(cx, Z(z0 + PROF_UP + TRAY_RISE * 0.62), 2.0 * k, 0.55 * k, GOLD, None)
-            draw_tester(sv, bay["kind"], cx, Z(z0 + PROF_UP + TRAY_RISE * 0.62), k, bay["col"], bay["tcol"])
+            if bay["kind"] not in ("palette", "kit", "compact", "square", "heart", "jar"):
+                    sv.ellipse(cx, Z(z0 + PROF_UP + TRAY_RISE * 0.62), (cup_w(bay) / 2 + 0.5) * k, 0.55 * k, GOLD, None)
+            draw_tester(sv, bay, cx, Z(z0 + PROF_UP + TRAY_RISE * 0.62), k)
         # printed names on tray lip
         cx = x + bay["w"] * k / 2
         sz = 0.95 * k if not detail else 1.05 * k
@@ -417,7 +480,7 @@ def draw_front_elevation(sv, ox, oy, k, colour=True):
     sv.rect(X(SIDE), Z(hz1), IW * k, (hz1 - hz0) * k, "url(#gMauveV)")
     # saudi arch light box
     ax0, ax1 = W / 2 - 34, W / 2 + 34
-    az0, az1, rise = hz0 + 3.5, hz1 - 3.0, 9.0
+    az0, az1, rise = hz0 + 3.0, hz1 - 2.5, 8.0
     def arch_path(x0, x1, z0, z1, rise):
         mid = (x0 + x1) / 2
         return (f"M{f(X(x0))},{f(Z(z0))} L{f(X(x0))},{f(Z(z1 - rise))} "
@@ -427,10 +490,10 @@ def draw_front_elevation(sv, ox, oy, k, colour=True):
                 f"Q{f(X(x1))},{f(Z(z1 - rise * 0.15))} {f(X(x1))},{f(Z(z1 - rise))} L{f(X(x1))},{f(Z(z0))} Z")
     sv.path(arch_path(ax0 - 1.2, ax1 + 1.2, az0 - 1.2, az1 + 1.2, rise), "url(#gGoldV)")
     sv.path(arch_path(ax0, ax1, az0, az1, rise), "url(#gArch)")
-    logo(sv, X(W / 2), Z(az0 + 18.5), 8.2 * k, MAUVE)
-    sv.ar(X(W / 2), Z(az0 + 6.5), "صُنع ليعتني بجمالك", 4.6 * k, MAUVE, "middle", 700)
+    logo(sv, X(W / 2), Z(az0 + 15.0), 7.0 * k, MAUVE)
+    sv.ar(X(W / 2), Z(az0 + 4.8), "صُنع ليعتني بجمالك", 4.1 * k, MAUVE, "middle", 700)
     for sx in (-30, 30):
-        sv.add(f'<use href="#spark" transform="translate({f(X(W / 2 + sx))} {f(Z(az0 + 23))}) scale({f(k * 0.9)})"/>')
+        sv.add(f'<use href="#spark" transform="translate({f(X(W / 2 + sx))} {f(Z(az0 + 19))}) scale({f(k * 0.9)})"/>')
     # side flower medallions on fascia
     for sx in (SIDE + 7.5, W - SIDE - 7.5):
         sv.add(f'<use href="#kh" transform="translate({f(X(sx))} {f(Z((hz0 + hz1) / 2))}) scale({f(k * 1.6)})" opacity=".95"/>')
@@ -440,13 +503,6 @@ def draw_front_elevation(sv, ox, oy, k, colour=True):
     for x0 in (0, W - SIDE):
         sv.rect(X(x0), Z(H - CAP), SIDE * k, (H - CAP - PLINTH) * k, "url(#gMauve)")
         sv.rect(X(x0 + (SIDE - 0.6 if x0 == 0 else 0)), Z(H - CAP), 0.6 * k, (H - CAP - PLINTH) * k, "url(#gGoldV)")
-    # drawers
-    for i in range(2):
-        x0 = SIDE + i * IW / 2 + 0.15
-        dw = IW / 2 - 0.3
-        sv.rect(X(x0), Z(DRAWER_TOP - PROF_DN - 0.2), dw * k, (DRAWER_TOP - PROF_DN - 0.2 - PLINTH - 0.2) * k, "url(#gMauveV)")
-        sv.rect(X(x0 + dw / 2 - 12), Z(DRAWER_TOP - PROF_DN - 2.2), 24 * k, 0.5 * k, "url(#gGoldV)", None, rx=0.25 * k)
-        sv.add(f'<use href="#kh" transform="translate({f(X(x0 + dw / 2))} {f(Z(17.5))}) scale({f(k * 0.9)})" opacity=".75"/>')
     # plinth (recessed, champagne)
     sv.rect(X(0.6), Z(PLINTH), (W - 1.2) * k, PLINTH * k, "#3E2E45")
     sv.rect(X(0.6), Z(PLINTH), (W - 1.2) * k, 1.2 * k, "url(#gGold)")
@@ -515,18 +571,11 @@ def draw_side_section(sv, ox, oy, k):
     sv.rect(Y(0), Z(hz1), 1.0 * k, (hz1 - hz0 - 0.5) * k, "url(#hAcr)", LAV_D, 0.2)    # face acrylic
     sv.rect(Y(1.0), Z(hz1), (HEADER_BOX - 1) * k, (hz1 - hz0 - 0.5) * k, "none", LINE, 0.18)
     sv.rect(Y(HEADER_BOX), Z(hz1), BT * k, (hz1 - hz0) * k, "url(#hMDF)", LINE, 0.2)
-    for zz in (hz0 + 8, hz0 + 22, hz0 + 36):
+    for zz in (hz0 + 6, hz0 + 17, hz0 + 28):
         sv.rect(Y(HEADER_BOX - 1.2), Z(zz), 0.9 * k, 0.9 * k, "#FFF6D8", LINE, 0.12)
-    sv.rect(Y(26), Z(hz0 + 12), 12 * k, 4 * k, "#DDD", LINE, 0.15)       # LED driver
-    sv.text(Y(32), Z(hz0 + 12) - 1.0, "24V DRIVER", 1.6, INK, "middle", weight=600)
+    sv.rect(Y(26), Z(hz0 + 10), 12 * k, 4 * k, "#DDD", LINE, 0.15)       # LED driver
+    sv.text(Y(32), Z(hz0 + 10) - 1.0, "24V DRIVER", 1.6, INK, "middle", weight=600)
     sv.rect(Y(-0.3), Z(H), (D + 0.3) * k, CAP * k, "url(#gGold)", LINE, 0.25)
-    # drawer
-    sv.rect(Y(0), Z(DRAWER_TOP - PROF_DN - 0.2), BT * k, (DRAWER_TOP - PROF_DN - PLINTH - 0.4) * k, "url(#hMDF)", LINE, 0.25)
-    sv.rect(Y(BT), Z(DRAWER_TOP - PROF_DN - 3), 40 * k, (DRAWER_TOP - PROF_DN - 3 - PLINTH - 1.5) * k, "none", LINE, 0.18)
-    sv.rect(Y(BT), Z(PLINTH + 1.5), 40 * k, 1.2 * k, "#BBB", LINE, 0.12)
-    sv.text(Y(22), Z(18.5), "STORAGE DRAWER", 2.0, INK, "middle", weight=600)
-    sv.ar(Y(22), Z(15), "درج تخزين بقفل", 2.2, INK, "middle")
-    sv.rect(Y(BT), Z(DRAWER_TOP - BT), (BACK_Y0 - BT) * k, BT * k, "none", LINE, 0.12)
     # plinth + levelling feet
     sv.rect(Y(3), Z(PLINTH), (D - 6) * k, (PLINTH - 2) * k, "#3E2E45", LINE, 0.2)
     sv.rect(Y(3), Z(PLINTH), 0.4 * k, (PLINTH - 2) * k, "url(#gGold)")
@@ -555,24 +604,27 @@ def draw_plan(sv, ox, oy, k, tier):
     sv.rect(X(SIDE), Yp(PROF_Y), IW * k, PROF_Y * k, "url(#gGold)", LINE, 0.2)
     sv.rect(X(SIDE), Yp(TRAY_Y1), IW * k, (TRAY_Y1 - TRAY_Y0) * k, "#FFFFFF", LINE, 0.2)
     sv.rect(X(SIDE), Yp(LIP_Y1), IW * k, (LIP_Y1 - LIP_Y0) * k, LAV_L, LAV_D, 0.12)
+    sv.rect(X(SIDE), Yp(TRAY_Y0 + BAND * math.cos(math.radians(TRAY_ANG))), IW * k, BAND * math.cos(math.radians(TRAY_ANG)) * k, LAV_XL, None)
     sv.rect(X(SIDE), Yp(DECKB_Y1), IW * k, (DECKB_Y1 - DECKB_Y0) * k, "#F3ECF6", LINE, 0.15)
     x = SIDE
     for bay in tier[2]:
         # palette tester pocket
         cx = x + bay["w"] / 2
-        sv.rect(X(cx - 9.5), Yp(TRAY_Y0 + 12.5), 19 * k, 11 * k, "#F1EAEC", LINE, 0.15, rx=0.6)
-        sv.rect(X(cx - 8.8), Yp(TRAY_Y0 + 11.8), 17.6 * k, 9.6 * k, bay["tcol"], "#00000050", 0.1)
+        cw, ch = bay["pw"] + 0.4, (bay["ph"] + 0.4) * math.cos(math.radians(TRAY_ANG))
+        py0 = TRAY_Y0 + BAND * math.cos(math.radians(TRAY_ANG))
+        sv.rect(X(cx - cw / 2), Yp(py0 + ch), cw * k, ch * k, "#F1EAEC", LINE, 0.15, rx=0.6)
+        sv.rect(X(cx - cw / 2 + 0.4), Yp(py0 + ch - 0.4), (cw - 0.8) * k, (ch - 0.8) * k, bay["tcol"], "#00000050", 0.1)
         for j in range(5):
             for r_ in range(3):
-                sv.rect(X(cx - 7.8 + j * 3.2), Yp(TRAY_Y0 + 10.6 - r_ * 2.8), 2.6 * k, 2.2 * k,
+                sv.rect(X(cx - cw / 2 + 1.4 + j * (cw - 2.4) / 5), Yp(py0 + ch - 1.4 - r_ * (ch - 2.4) / 3), (cw - 4.4) / 5 * k, (ch - 4.4) / 3 * k,
                         ["#E9C2B5", "#C98B76", "#8E5A4A", "#DDA3B8", "#B2766F"][(j + r_) % 5], "#00000030", 0.05)
-        sv.circle(X(cx + 8.0), Yp(TRAY_Y0 + 1.0), 0.35 * k, "#999")   # magnet
+        sv.circle(X(cx + cw / 2 - 1.2), Yp(py0 + 0.9), 0.35 * k, "#999")   # magnet
         # boxes on edge: deck A and B
         for (y0, y1) in ((DECKA_Y0, DECKA_Y1), (DECKB_Y0, DECKB_Y1)):
             yy = y0 + 0.5
-            while yy + 2.0 <= y1 - 0.3:
-                sv.rect(X(cx - 9.5), Yp(yy + 2.0), 19 * k, 2.0 * k, bay["col"], "#00000055", 0.08)
-                yy += 2.15
+            while yy + bay["bd"] <= y1 - 0.3:
+                sv.rect(X(cx - bay["bw"] / 2), Yp(yy + bay["bd"]), bay["bw"] * k, bay["bd"] * k, bay["col"], "#00000055", 0.08)
+                yy += bay["bd"] + 0.15
         if x > SIDE:
             sv.line(X(x), Yp(DECKA_Y0), X(x), Yp(DECKB_Y1), LAV_D, 0.35)
         x += bay["w"]
@@ -660,10 +712,8 @@ def sheet1():
     dim_h(sv, X(SIDE), X(W - SIDE), Z(H) - 5, Z(H - CAP), "104 (internal)")
     dim_h(sv, X(0), X(SIDE), Z(0) + 9, Z(0), "4", above=False)
     dim_h(sv, X(W - SIDE), X(W), Z(0) + 9, Z(0), "4", above=False)
-    dim_h(sv, X(W / 2 - 34), X(W / 2 + 34), Z(TOP_Z) - 2.0, None, None)
-    sv.text(X(W / 2), Z(TOP_Z) - 3.2, "ARCH LIGHTBOX 68", 2.2, DIM, "middle", weight=600)
     # dims - height chain (right)
-    chain = [0, PLINTH, DRAWER_TOP] + TIER_Z[1:] + [TOP_Z, H]
+    chain = [0, PLINTH] + TIER_Z[1:] + [TOP_Z, H]
     xr = X(W) + 12
     for a, b in zip(chain[:-1], chain[1:]):
         dim_v(sv, Z(a), Z(b), xr, X(W), fmt(b - a), left=False)
@@ -687,7 +737,7 @@ def sheet1():
     dim_h(sv, Y(0), Y(D), Z(H) - 12, Z(H), "49")
     dim_h(sv, Y(0), Y(HEADER_BOX), Z(H) - 5, Z(H - CAP), "12")
     dim_v(sv, Z(0), Z(H), Y(D) + 24, Y(D), "248", left=False)
-    for a, b in ((0, PLINTH), (PLINTH, DRAWER_TOP), (TOP_Z, H)):
+    for a, b in ((0, PLINTH), (TOP_Z, H)):
         dim_v(sv, Z(a), Z(b), Y(D) + 12, Y(D), fmt(b - a), left=False)
     # detail callout circle on tier T3
     zc = TIER_Z[2] + 10
@@ -725,7 +775,7 @@ def sheet1():
     sv.text(Yd(by) + 6, Zd(bz + 10.5), "TESTER", 2.2, PINK, weight=700)
     sv.text(Yd(DECKA_Y0 + 7), Zd(BT + 12.5), "STOCK — boxed, upright", 2.2, PINK, "middle", weight=700)
     sv.ar(Yd(DECKA_Y0 + 7), Zd(BT + 15.2), "مخزون بالكرتون — واقف", 2.4, PINK, "middle", 700)
-    sv.text(Yd(DECKB_Y0 + 6.6), Zd(BT + DECKB_H + 18.6), "STOCK row 2 (+6 riser)", 2.2, PINK, "middle", weight=700)
+    sv.text(Yd(DECKB_Y0 + 6.6), Zd(BT + DECKB_H + 18.6), "STOCK row 2 (+5 riser)", 2.2, PINK, "middle", weight=700)
     # angle mark
     cxp, czp = Yd(TRAY_Y0), Zd(PROF_UP)
     r = 9 * k2 * 0.6
@@ -741,7 +791,7 @@ def sheet1():
     xr = Yd(D) + 10
     for a, b in ((0, BT), (BT, BT + DECKB_H), (BT + DECKB_H, PITCH)):
         dim_v(sv, Zd(a), Zd(b), xr, Yd(D), fmt(b - a), size=2.4, left=False)
-    dim_v(sv, Zd(0), Zd(PITCH), xr + 10, Yd(D), "28 pitch", size=2.4, left=False)
+    dim_v(sv, Zd(0), Zd(PITCH), xr + 10, Yd(D), fmt(PITCH) + " pitch", size=2.4, left=False)
     dim_v(sv, Zd(-PROF_DN), Zd(PROF_UP), Yd(0) - 8, Yd(0), "5", size=2.4)
     dim_v(sv, Zd(BT), Zd(PITCH - PROF_DN), Yd(DECKA_Y0 + 2), None, fmt(PITCH - PROF_DN - BT) + " clear", size=2.2, left=False)
     dim_v(sv, Zd(BT + DECKB_H), Zd(PITCH), Yd(DECKB_Y1 - 2), None, fmt(PITCH - BT - DECKB_H) + " clear", size=2.2, left=True)
@@ -753,30 +803,30 @@ def sheet1():
          ((Yd(LIP_Y0 + 0.3), Zd(7)), (Yd(14), Zd(24)), 8),
          ((Yd(24), Zd(BT * 0.5)), (Yd(24), Zd(-6)), 2),
          ((Yd(38), Zd(BT + DECKB_H - 0.5)), (Yd(38), Zd(-6)), 9),
-         ((Yd(LBOX_Y0 + 0.25), Zd(20)), (Yd(D + 6), Zd(24)), 7),
-         ((Yd(BACK_Y0 + 0.9), Zd(12)), (Yd(D + 6), Zd(16)), 1)]
+         ((Yd(LBOX_Y0 + 0.25), Zd(20)), (Yd(D) + 30, Zd(26)), 7),
+         ((Yd(BACK_Y0 + 0.9), Zd(12)), (Yd(D) + 30, Zd(16)), 1)]
     for (a, b, n) in L:
         leader(sv, a[0], a[1], b[0], b[1], n)
 
     # ---- D: plan at T5
-    view_title(sv, 520, 300, "D", "PLAN AT TIER T5 (EYESHADOW)", "مسقط أفقي — رف الباليتات", "SCALE 1:5")
+    view_title(sv, 520, 300, "D", "PLAN AT TIER T6 (EYESHADOW)", "مسقط أفقي — رف الباليتات", "SCALE 1:5")
     px, py = 560.0, 432.0
-    draw_plan(sv, px, py, k, TIERS[4])
+    draw_plan(sv, px, py, k, TIERS[5])
     Xp = lambda x: px + x * k
     Yp = lambda y: py - y * k
     xx = SIDE
-    for bay in TIERS[4][2]:
+    for bay in TIERS[5][2]:
         dim_h(sv, Xp(xx), Xp(xx + bay["w"]), Yp(D) - 5, Yp(D), fmt(bay["w"]), size=2.3)
         xx += bay["w"]
     dim_h(sv, Xp(0), Xp(W), Yp(D) - 12, Yp(D), "112", size=2.4)
     yl = Xp(W) + 6
-    for a, b in ((0, PROF_Y), (PROF_Y, TRAY_Y1), (LIP_Y1, DECKA_Y1), (DECKA_Y1, DECKB_Y1), (DECKB_Y1, D)):
+    for a, b in ((0, PROF_Y), (PROF_Y, TRAY_Y1), (TRAY_Y1, DECKA_Y1), (DECKA_Y1, DECKB_Y1), (DECKB_Y1, D)):
         dim_v(sv, Yp(a), Yp(b), yl, Xp(W), fmt(b - a), size=2.1, left=False)
     dim_v(sv, Yp(0), Yp(D), yl + 9, Xp(W), "49", size=2.3, left=False)
     sv.text(Xp(W / 2), Yp(0) + 6, "FRONT / الواجهة", 2.4, MAUVE, "middle", weight=700)
-    sv.ar(Xp(-2), Yp(9), "تستر مائل ٢٠°", 2.4, MAUVE, "left")
-    sv.ar(Xp(-2), Yp(24), "مخزون صف ١", 2.4, MAUVE, "left")
-    sv.ar(Xp(-2), Yp(38), "مخزون صف ٢", 2.4, MAUVE, "left")
+    sv.ar(Xp(-2), Yp(11), "تستر مائل ٢٠°", 2.4, MAUVE, "right")
+    sv.ar(Xp(-2), Yp(26.5), "مخزون صف ١", 2.4, MAUVE, "right")
+    sv.ar(Xp(-2), Yp(38.5), "مخزون صف ٢", 2.4, MAUVE, "right")
 
     # ---- legend
     lx, ly = 520.0, 452.0
@@ -792,7 +842,7 @@ def sheet1():
         ("LED 24 V, 4000 K, CRI ≥ 95, 10 W/m in profile, diffused", "إضاءة LED مخفية ٤٠٠٠ كلفن CRI≥95 داخل البروفايل"),
         ("Back light box: 5 mm opal acrylic, laser-etched Khuzama pattern, edge-lit", "خلفية مضيئة أكريليك أوبال ٥مم بنقش الخزامى محفور ليزر"),
         ("Tray back-stop + bay dividers 3 mm clear acrylic, adjustable track", "مصد خلفي وفواصل أكريليك شفاف ٣مم قابلة للتحريك"),
-        ("Rear stock riser +60 mm, MDF lacquered (second row reads above first)", "ريزر خلفي ٦سم لصف المخزون الثاني"),
+        ("Rear stock riser +50 mm, MDF lacquered (second row reads above first)", "ريزر خلفي ٥سم لصف المخزون الثاني"),
     ]
     for i, (en, ar) in enumerate(items):
         yy = ly + 7.0 + i * 5.6
@@ -802,49 +852,50 @@ def sheet1():
     return wrap("".join(sv.e))
 
 
-CUP = {"wand": 2.8, "pencil": 1.4, "stick": 3.0, "squeeze": 4.0, "spray": 5.2, "mist": 6.0, "brush": 4.5,
-       "compact": 7.0, "jar": 6.5}
-
-
 def draw_tray_plan(sv, ox, oy, k, tier):
     """Developed (flat) CNC plan of a tester tray. ox,oy = paper front-left corner."""
     L = (TRAY_Y1 - TRAY_Y0) / math.cos(math.radians(TRAY_ANG))
     X = lambda x: ox + x * k
     Yp = lambda y: oy - y * k
     sv.rect(X(0), Yp(L), IW * k, L * k, "#FFFFFF", LINE, 0.3)
-    sv.rect(X(0), Yp(3.0), IW * k, 3.0 * k, LAV_XL, None)
-    sv.line(X(0), Yp(3.0), X(IW), Yp(3.0), LAV_D, 0.12, "1 .6")
+    sv.rect(X(0), Yp(BAND), IW * k, BAND * k, LAV_XL, None)
+    sv.line(X(0), Yp(BAND), X(IW), Yp(BAND), LAV_D, 0.12, "1 .6")
     hy = L * 0.62
     x = 0.0
     for j, b in enumerate(tier[2]):
         if j:
             sv.line(X(x), Yp(L), X(x), Yp(0), LAV_D, 0.15, "1.5 .8")
         cx = x + b["w"] / 2
-        sv.text(X(cx), Yp(1.75), b["en"].upper(), 1.7, MAUVE, "middle", weight=600, ls=0.25)
-        sv.ar(X(cx), Yp(0.35), b["ar"], 1.9, MAUVE, "middle", 600)
-        pos = [x + b["w"] * (i + 1) / (b["nt"] + 1) for i in range(b["nt"])]
+        sv.text(X(cx), Yp(1.3), b["en"].upper(), 1.5, MAUVE, "middle", weight=600, ls=0.2)
+        sv.ar(X(cx), Yp(0.25), b["ar"], 1.7, MAUVE, "middle", 600)
+        pos = [x + b["w"] * (i + 0.5) / b["n"] for i in range(b["n"])]
+        c = cup_spec(b)
         for px in pos:
-            if b["kind"] == "palette":
-                sv.rect(X(px - 7.5), Yp(hy + 4.6), 15 * k, 9.2 * k, "url(#hAcr)", LINE, 0.22, rx=0.8)
-                lbl = "POCKET 150×92 d4"
-            elif b["kind"] == "heart":
-                sv.circle(X(px), Yp(hy), 3.4 * k, "url(#hAcr)", LINE, 0.22)
-                lbl = "POCKET Ø68 d4"
+            if c[0] == "rect":
+                cw, ch = c[1], c[2]
+                cy = BAND + 0.3 + ch / 2 if b["kind"] == "palette" else hy
+                sv.rect(X(px - cw / 2), Yp(cy + ch / 2), cw * k, ch * k, "url(#hAcr)", LINE, 0.22, rx=0.8)
+                lbl = f"POCKET {int(cw * 10)}×{int(ch * 10)} d4"
+            elif c[0] == "heart":
+                hy2 = min(hy, L - c[1] / 2 - 0.5)
+                sv.circle(X(px), Yp(hy2), c[1] / 2 * k, "url(#hAcr)", LINE, 0.22)
+                lbl = f"POCKET Ø{int(c[1] * 10)} d4"
             else:
-                d = CUP[b["kind"]]
-                pocket = b["kind"] in ("compact", "jar")
-                sv.circle(X(px), Yp(hy), d / 2 * k, "url(#hAcr)" if pocket else "#FFFFFF", LINE, 0.22)
+                d = c[1]
+                pocket = c[2] == "POCKET"
+                hy2 = min(hy, L - d / 2 - 0.5)
+                sv.circle(X(px), Yp(hy2), d / 2 * k, "url(#hAcr)" if pocket else "#FFFFFF", LINE, 0.22)
                 if not pocket:
-                    sv.circle(X(px), Yp(hy), (d / 2 + 0.5) * k, "none", GOLD_D, 0.25)
-                lbl = (f"POCKET Ø{int(d * 10)} d4" if pocket else f"Ø{int(d * 10)} THRU")
-                sv.line(X(px) - 1.2, Yp(hy), X(px) + 1.2, Yp(hy), LINE, 0.1)
-                sv.line(X(px), Yp(hy) - 1.2, X(px), Yp(hy) + 1.2, LINE, 0.1)
-        sv.text(X(cx), Yp(L) + 3.4, lbl, 1.8, DIM, "middle", weight=600)
+                    sv.circle(X(px), Yp(hy2), (d / 2 + 0.5) * k, "none", GOLD_D, 0.25)
+                lbl = (f"POCKET Ø{int(round(d * 10))} d4" if pocket else f"Ø{int(round(d * 10))} THRU")
+                sv.line(X(px) - 1.2, Yp(hy2), X(px) + 1.2, Yp(hy2), LINE, 0.1)
+                sv.line(X(px), Yp(hy2) - 1.2, X(px), Yp(hy2) + 1.2, LINE, 0.1)
+        sv.text(X(cx), Yp(L) + 2.6, lbl, 1.6, DIM, "middle", weight=600)
         x += b["w"]
     dim_h(sv, X(0), X(IW), Yp(L) - 8, Yp(L), "104", size=2.3)
     dim_v(sv, Yp(0), Yp(L), X(IW) + 7, X(IW), fmt(L), size=2.2, left=False)
     dim_v(sv, Yp(0), Yp(hy), X(IW) + 14, X(IW), fmt(hy), size=2.2, left=False)
-    dim_v(sv, Yp(0), Yp(3.0), X(0) - 6, X(0), "3", size=2.0)
+    dim_v(sv, Yp(0), Yp(BAND), X(0) - 6, X(0), fmt(BAND), size=2.0)
 
 
 # ================================================================= SHEET 2
@@ -854,8 +905,8 @@ def sheet2():
     k = 2.0
     ox = 62.0
     view_title(sv, 40, 30, "E", "PLANOGRAM — TIERS T6 → T1", "توزيع المنتجات (من الأعلى للأسفل)", "SCALE 1:5 — testers slanted 20°, boxed stock upright behind")
-    y = 50.0
-    gap = 3.5
+    y = 46.0
+    gap = 2.5
     for idx in range(NT - 1, -1, -1):
         t = TIERS[idx]
         z0 = TIER_Z[idx]
@@ -877,15 +928,15 @@ def sheet2():
         # bay dims
         xx = ox
         for bay in t[2]:
-            dim_h(sv, xx, xx + bay["w"] * k, Z(z0 - PROF_DN) + 6, Z(z0 - PROF_DN), fmt(bay["w"]), size=2.3, above=False)
+            dim_h(sv, xx, xx + bay["w"] * k, Z(z0 - PROF_DN) + 5.5, Z(z0 - PROF_DN), fmt(bay["w"]), size=2.2, above=True)
             xx += bay["w"] * k
-        y = Z(z0 - PROF_DN) + gap + 6
+        y = Z(z0 - PROF_DN) + gap + 5.5
     # ---- schedule table
     tx, ty = 372.0, 40.0
     sv.text(tx, ty, "PRODUCT SCHEDULE", 4.0, INK, weight=700, ls=0.3)
     sv.ar(tx + 450, ty, "جدول المنتجات", 4.2, MAUVE, "right", 700)
-    cols = [("TIER", 12), ("PRODUCT", 44), ("المنتج", 34), ("BAY cm", 15), ("TESTERS", 17), ("TESTER TYPE", 30),
-            ("BOX W×H cm*", 24), ("STOCK FACINGS", 26), ("PER BAY*", 18), ("✓", 10)]
+    cols = [("TIER", 11), ("PRODUCT", 40), ("المنتج", 30), ("BAY cm", 14), ("TESTERS", 15), ("TRAY CUT-OUT", 31),
+            ("PRODUCT W×H", 23), ("BOX W×H×D*", 27), ("FACINGS", 22), ("PER BAY", 16), ("✓", 8)]
     tw = sum(c[1] for c in cols)
     sc = 450 / tw
     cols = [(c, w * sc) for c, w in cols]
@@ -899,9 +950,6 @@ def sheet2():
             sv.text(xx + 1.5, yy + 4.7, c, 2.1, "#fff", weight=700)
         xx += w
     yy += 7
-    kind_txt = {"wand": "ring cup Ø28", "pencil": "ring cup Ø14", "stick": "ring cup Ø30", "squeeze": "cap-down cup Ø40",
-                "compact": "recess pocket", "heart": "recess pocket", "jar": "recess pocket", "palette": "magnetic pocket",
-                "brush": "holder cup", "kit": "open-kit plinth", "spray": "ring cup Ø52", "mist": "ring cup Ø60"}
     row = 0
     for idx in range(NT - 1, -1, -1):
         t = TIERS[idx]
@@ -910,11 +958,14 @@ def sheet2():
             sv.rect(tx, yy, 450, 6.2, fill)
             na = max(1, int((b["w"] - 1.5) // (b["bw"] + 0.8)))
             nb = max(1, int((b["w"] - 1.5) // (b["bw"] + 0.4)))
-            depth = int((DECKA_Y1 - DECKA_Y0 - 1) // (2.0 if b["kind"] == "palette" else 3.2 if b["bw"] < 4 else 2.6 if b["kind"] in ("compact", "heart") else 5.5))
-            depthb = int((DECKB_Y1 - DECKB_Y0 - 1) // (2.0 if b["kind"] == "palette" else 3.2 if b["bw"] < 4 else 2.6 if b["kind"] in ("compact", "heart") else 5.5))
-            per = na * max(depth, 1) + nb * max(depthb, 1)
-            vals = [t[0] if j == 0 else "", b["en"], b["ar"], fmt(b["w"]), str(b["nt"]), kind_txt[b["kind"]],
-                    f'{fmt(b["bw"])}×{fmt(b["bh"])}', f"{na} + {nb} (2 rows)", f"≈{per}", "☐"]
+            depth = max(1, int((DECKA_Y1 - DECKA_Y0 - 0.6) // (b["bd"] + 0.15)))
+            depthb = max(1, int((DECKB_Y1 - DECKB_Y0 - 0.6) // (b["bd"] + 0.15)))
+            per = na * depth + nb * depthb
+            c = cup_spec(b)
+            ctxt = (f"pocket {int(c[1] * 10)}×{int(c[2] * 10)}" if c[0] == "rect" else
+                    f"pocket Ø{int(round(c[1] * 10))}" if c[2] == "POCKET" else f"ring cup Ø{int(round(c[1] * 10))}")
+            vals = [t[0] if j == 0 else "", b["en"], b["ar"], fmt(b["w"]), str(b["n"]), ctxt,
+                    f'{fmt(b["pw"])}×{fmt(b["ph"])}', f'{fmt(b["bw"])}×{fmt(b["bh"])}×{fmt(b["bd"])}', f"{na}+{nb} / {depth}+{depthb} deep", f"≈{per}", "☐"]
             xx = tx
             for (c, w), v in zip(cols, vals):
                 if c == "المنتج":
@@ -926,19 +977,19 @@ def sheet2():
             row += 1
         sv.line(tx, yy, tx + 450, yy, MAUVE, 0.25)
     sv.rect(tx, ty + 6, 450, yy - ty - 6, "none", INK, 0.3)
-    sv.text(tx, yy + 5, "* Box sizes are working assumptions — to be replaced by measured carton sizes before production. Facings = boxes across (row 1 + row 2); per bay = approx. units incl. depth.", 2.1, "#6B6070")
+    sv.text(tx, yy + 5, "Product sizes measured from the KARA Duo design (scaled to its 112 × 248 cm stand). * Box = product + 5 mm; confirm with one real carton per SKU. Facings = across row1+row2 / deep.", 2.1, "#6B6070")
     # ---- notes
     ny = yy + 14
     sv.text(tx, ny, "DESIGN NOTES", 3.4, INK, weight=700, ls=0.3)
     sv.ar(tx + 450, ny, "ملاحظات التصميم", 3.6, MAUVE, "right", 700)
     sv.line(tx, ny + 1.6, tx + 450, ny + 1.6, INK, 0.3)
     notes = [
-        "فقط صواني التستر مائلة ٢٠°، والمنتجات خلفها بالكراتين الأصلية وواقفة مستقيمة على صفين (الصف الثاني مرفوع ٦ سم).",
+        "فقط صواني التستر مائلة ٢٠°، والمنتجات خلفها بالكراتين الأصلية وواقفة مستقيمة على صفين (الصف الثاني مرفوع ٥ سم).",
         "التستر من منتجاتنا الفعلية: حلقة روز جولد لكل درجة + اسم المنتج مطبوع عربي/إنجليزي على الصينية + شريط سعر.",
-        "رف T5 على مستوى النظر مخصص للباليتات الأكثر مبيعاً (Hero)، والأطقم والعطور بالأعلى لأنها تُرى من الأسفل.",
+        "الأبعاد والترتيب حسب تصميم كارا دو: هيدر ٣٧ سم + ٦ أرفف × ٣٣٫٥ سم + قاعدة ١٠ سم، ونفس ترتيب المنتجات وعرض الخانات.",
         "إضاءة مخفية دافئة ٤٠٠٠ كلفن تحت كل رف + خلفية مضيئة بنقش الخزامى + هيدر بقوس سعودي — بدون أي عناصر AI.",
         "الفواصل الأكريليك على مجرى قابل للتحريك لتغيير عرض كل خانة حسب عدد الدرجات النهائية.",
-        "درجان تخزين بقفل أسفل الوحدة لمخزون إضافي، وأرجل تسوية مخفية خلف قاعدة شامبين.",
+        "فتحات التستر بحلقات أكريليك قابلة للتغيير، فلو اختلف مقاس العبوة الفعلية يتغير الإنسيرت بدون تغيير الصينية.",
     ]
     for i, n in enumerate(notes):
         sv.ar(tx + 450, ny + 7.5 + i * 5.6, "•  " + n, 2.55, INK, "right", 500)
@@ -949,7 +1000,7 @@ def sheet2():
     sv.ar(tx + 446, qy + 7, "مطلوب قبل التنفيذ", 3.4, PINK, "right", 700)
     req = [
         "١. القائمة النهائية للمنتجات (SKU) لكل رف + عدد الدرجات لكل منتج (يحدد عدد فتحات التستر).",
-        "٢. مقاسات كرتونة كل منتج (عرض × ارتفاع × عمق بالسم) أو عينة فعلية من كل كرتونة.",
+        "٢. كرتونة فعلية واحدة من كل منتج لتأكيد المقاسات المأخوذة من التصميم قبل التفريز.",
         "٣. مقاسات التستر نفسه (قطر العبوة/الغطاء، أبعاد الباليت مفتوحة) لتفصيل فتحات CNC.",
         "٤. ملف الشعار الرسمي فيكتور (AI / SVG / PDF) — الشعار في المخطط تقريبي فقط.",
         "٥. أسماء المنتجات الرسمية عربي/إنجليزي كما تُطبع على الصينية، وأسعار شريط السعر.",
@@ -961,13 +1012,13 @@ def sheet2():
         sv.ar(tx + 446, qy + 14.5 + i * 6.0, r, 2.6, INK, "right", 600)
     # ---- F: CNC tester tray plans
     fy = qy + 72
-    view_title(sv, tx + 2, fy, "F", "TESTER TRAY — CNC CUT PLAN (developed)", "مخطط تفريز صواني التستر", "SCALE 1:5 — 12 mm solid surface, front 30 mm = UV-printed name band")
+    view_title(sv, tx + 2, fy, "F", "TESTER TRAY — CNC CUT PLAN (developed)", "مخطط تفريز صواني التستر", "SCALE 1:5 — 12 mm solid surface, front 22 mm = UV-printed name band")
     k3 = 2.0
-    draw_tray_plan(sv, tx + 14, fy + 52, k3, TIERS[2])
-    sv.text(tx + 4, fy + 52 - 14, "T3", 3.2, MAUVE, weight=700)
-    draw_tray_plan(sv, tx + 14, fy + 98, k3, TIERS[3])
-    sv.text(tx + 4, fy + 98 - 14, "T4", 3.2, MAUVE, weight=700)
-    sv.text(tx + 14, fy + 106, "Other tiers follow the same rule: cup centre at 62 % of tray length, testers centred in bay, cups spaced evenly; diameters per schedule.", 2.1, "#6B6070")
+    draw_tray_plan(sv, tx + 14, fy + 62, k3, TIERS[2])
+    sv.text(tx + 4, fy + 62 - 14, "T3", 3.2, MAUVE, weight=700)
+    draw_tray_plan(sv, tx + 14, fy + 114, k3, TIERS[3])
+    sv.text(tx + 4, fy + 114 - 14, "T4", 3.2, MAUVE, weight=700)
+    sv.text(tx + 14, fy + 121, "Other tiers follow the same rule: cup centre at 62 % of tray length, testers centred in bay, cups spaced evenly; diameters per schedule.", 2.1, "#6B6070")
     return wrap("".join(sv.e))
 
 
