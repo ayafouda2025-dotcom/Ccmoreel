@@ -44,6 +44,8 @@ HEADER_BOX = 12.0
 PROF_FILL = "url(#gGold)"      # front profile / bezel finish in section & plan
 PREFIX = "KARA-Duo_display"
 ROW_H = 6.2
+NSHEETS = 2
+SHEETS = None                  # optional callable -> [(name, svg), ...]
 OPTION = ""
 PLAN_TIER, PLAN_TITLE, PLAN_TITLE_AR = 5, "PLAN AT TIER T6 (EYESHADOW)", "مسقط أفقي — رف الباليتات"
 TRAY_TIERS = (2, 3)
@@ -721,7 +723,7 @@ def frame(sv, sheet_no, title_en, title_ar, scale_txt):
     sv.text(cx, y0 + 41, title_en, 3.8, INK, weight=700)
     sv.ar(x0 + w - 4, y0 + 41, title_ar, 3.8, MAUVE, "right", 700)
     sv.line(cx, y0 + 45, x0 + w - 3, y0 + 45, INK, 0.2)
-    cells = [("SCALE", scale_txt), ("UNITS", "cm"), ("SHEET", f"{sheet_no:02d} / 02"),
+    cells = [("SCALE", scale_txt), ("UNITS", "cm"), ("SHEET", f"{sheet_no:02d} / {NSHEETS:02d}"),
              ("REV", "A — client review"), ("DATE", "30.11.2026")]
     cw = (w - 96 - 3) / len(cells)
     for i, (a, b) in enumerate(cells):
@@ -941,7 +943,7 @@ def draw_tray_plan(sv, ox, oy, k, tier):
                 sv.line(X(px), Yp(hy2) - 1.2, X(px), Yp(hy2) + 1.2, LINE, 0.1)
         sv.text(X(cx), Yp(L) + 2.6, lbl, 1.6, DIM, "middle", weight=600)
         x += b["w"]
-    dim_h(sv, X(0), X(IW), Yp(L) - 8, Yp(L), "104", size=2.3)
+    dim_h(sv, X(0), X(IW), Yp(L) - 8, Yp(L), fmt(IW), size=2.3)
     dim_v(sv, Yp(0), Yp(L), X(IW) + 7, X(IW), fmt(L), size=2.2, left=False)
     dim_v(sv, Yp(0), Yp(hy), X(IW) + 14, X(IW), fmt(hy), size=2.2, left=False)
     dim_v(sv, Yp(0), Yp(BAND), X(0) - 6, X(0), fmt(BAND), size=2.0)
@@ -1070,16 +1072,16 @@ def sheet2():
 
 # ================================================================= output
 def main():
-    s1, s2 = sheet1(), sheet2()
+    sheets = SHEETS() if SHEETS else [("sheet01_GA", sheet1()), ("sheet02_planogram", sheet2())]
     paths = []
-    for n, s in ((f"{PREFIX}_sheet01_GA.svg", s1), (f"{PREFIX}_sheet02_planogram.svg", s2)):
+    for n, s in ((f"{PREFIX}_{nm}.svg", sv_) for nm, sv_ in sheets):
         p = os.path.join(OUT, n)
         open(p, "w", encoding="utf-8").write(s)
         paths.append(p)
     html = ("<!doctype html><html><head><meta charset='utf-8'><style>@page{size:841mm 594mm;margin:0}"
             "html,body{margin:0;padding:0}.pg{width:841mm;height:594mm;page-break-after:always;overflow:hidden}"
             ".pg svg{display:block}</style></head><body>"
-            + "".join(f"<div class='pg'>{s[s.index('<svg'):]}</div>" for s in (s1, s2)) + "</body></html>")
+            + "".join(f"<div class='pg'>{s[s.index('<svg'):]}</div>" for _, s in sheets) + "</body></html>")
     hp = os.path.join(OUT, "_print.html")
     open(hp, "w", encoding="utf-8").write(html)
     js = os.path.join(os.path.dirname(os.path.abspath(__file__)), "render.cjs")
