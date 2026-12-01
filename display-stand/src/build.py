@@ -45,6 +45,7 @@ PROF_FILL = "url(#gGold)"      # front profile / bezel finish in section & plan
 PREFIX = "KARA-Duo_display"
 ROW_H = 6.2
 NSHEETS = 2
+PROJECT_EN = "KARA Duo — Luxury Floor Display Unit  112 × 49 × 248 cm"
 SHEETS = None                  # optional callable -> [(name, svg), ...]
 OPTION = ""
 PLAN_TIER, PLAN_TITLE, PLAN_TITLE_AR = 5, "PLAN AT TIER T6 (EYESHADOW)", "مسقط أفقي — رف الباليتات"
@@ -716,7 +717,7 @@ def frame(sv, sheet_no, title_en, title_ar, scale_txt):
     sv.text(x0 + 46, y0 + 58, "RETAIL FIXTURE PROGRAMME", 2.4, LAV, "middle", ls=0.5)
     cx = x0 + 96
     sv.text(cx, y0 + 9, "PROJECT", 2.0, "#8A7F90", ls=0.4)
-    sv.text(cx, y0 + 16.5, "KARA Duo — Luxury Floor Display Unit  112 × 49 × 248 cm", 4.2, INK, weight=700)
+    sv.text(cx, y0 + 16.5, PROJECT_EN, 4.2, INK, weight=700)
     sv.ar(x0 + w - 4, y0 + 24, "وحدة عرض أرضية فاخرة — كارا دو", 4.4, MAUVE, "right", 700)
     sv.line(cx, y0 + 28, x0 + w - 3, y0 + 28, INK, 0.2)
     sv.text(cx, y0 + 34, "DRAWING", 2.0, "#8A7F90", ls=0.4)
